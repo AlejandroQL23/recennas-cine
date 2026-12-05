@@ -31,3 +31,11 @@ gensim
 scikit-learn
 scipy
 seaborn
+
+# Proyecto 3 · RAG (notebook 11)
+# Ollama se instala aparte (ollama.com) y luego: ollama pull qwen3:4b
+sentence-transformers
+faiss-cpu
+ollama
+# Opcional: solo para usar la API de Claude como generador (GENERADOR=claude)
+anthropic

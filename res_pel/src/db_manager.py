@@ -27,8 +27,9 @@ RUTA_POS = RAIZ / "data" / "results" / "pos_analysis.csv"
 RUTA_METRICAS = RAIZ / "data" / "results" / "metricas_por_resena.csv"
 RUTA_W2V = RAIZ / "data" / "results" / "embeddings_word2vec.npz"
 RUTA_BETO = RAIZ / "data" / "results" / "embeddings_beto.npz"
-RUTA_SCRAPING = RAIZ / "data" / "processed" / "resenas_scraping.csv"
 
+# Columna fuente del CSV -> origen del texto
+ORIGENES = {"imdb_kaggle": "traducido", "sensacine": "nativo"}
 
 GENEROS_ES = {
     "Action": "Acción",
@@ -166,30 +167,35 @@ def documento_base(id_resena, pos, w2v, beto):
 
 
 def documentos_proyecto1(resenas, pos, metricas, w2v, beto):
-    """Documentos de las reseñas traducidas del Proyecto 1 (resenas_limpias.csv)."""
+    """
+    Documentos de todas las reseñas de resenas_limpias.csv: las traducidas de
+    IMDb (fuente imdb_kaggle) y las nativas de SensaCine (fuente sensacine).
+    """
     fechas = pd.to_datetime(resenas["fecha"], format="%d %B %Y", errors="coerce")
     estrenos = pd.to_datetime(resenas["release_date"], errors="coerce")
+    recopilaciones = pd.to_datetime(resenas["fecha_recopilacion"], errors="coerce")
 
-    for fila, fecha, estreno in zip(resenas.itertuples(), fechas, estrenos):
+    for fila, fecha, estreno, recopilacion in zip(resenas.itertuples(), fechas, estrenos,
+                                                  recopilaciones):
         id_resena = int(fila.id)
         genero = GENEROS_ES.get(fila.genero, fila.genero)
         doc = {
             "id_resena": id_resena,
             "texto_es": fila.texto_es,
-            "texto_en": fila.texto_en,
-            "origen_texto": "traducido",
-            "titulo_obra": valor(getattr(fila, "titulo_obra", None)),
-            "tipo_obra": "pelicula",
-            "generos": None,              # solo se conserva el género asignado
+            "texto_en": valor(fila.texto_en),          # vacío en las reseñas nativas
+            "origen_texto": ORIGENES.get(fila.fuente, "traducido"),
+            "titulo_obra": valor(fila.titulo_obra),
+            "tipo_obra": valor(fila.tipo_obra),
+            "generos": fila.generos.split("|") if isinstance(fila.generos, str) else None,
             "genero_principal": genero,
             "anio_estreno": valor(estreno.year) if pd.notna(estreno) else None,
             "calificacion": int(fila.calificacion),
             "polaridad": fila.valoracion,
             "periodo": PERIODOS.get(fila.periodo, fila.periodo),
-            "fuente": "imdb_kaggle",
-            "url_fuente": f"https://www.imdb.com/title/{fila.movie_id}/",
+            "fuente": fila.fuente,
+            "url_fuente": valor(fila.url_fuente),
             "fecha_resena": valor(fecha),
-            "fecha_recopilacion": None,
+            "fecha_recopilacion": valor(recopilacion),
         }
         doc.update(documento_base(id_resena, pos, w2v, beto))
         doc["metricas"] = {"num_palabras": int(fila.n_palabras_es),
