@@ -39,3 +39,6 @@ faiss-cpu
 ollama
 # Opcional: solo para usar la API de Claude como generador (GENERADOR=claude)
 anthropic
+
+# Proyecto 3 · Fine-tuning (notebook 12): el Trainer de Hugging Face necesita accelerate
+accelerate

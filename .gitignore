@@ -226,3 +226,5 @@ __marimo__/
 **/data/models/
 # Embeddings del RAG (pesan más de 100 MB; se regeneran con el notebook 11)
 **/data/embeddings_cache/
+# Modelo fine-tuneado (~270 MB, supera el límite de GitHub; se entrega en el Hub o como ZIP)
+**/models/*/
