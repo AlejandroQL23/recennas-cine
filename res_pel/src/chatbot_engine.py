@@ -31,6 +31,7 @@ MAX_TURNOS = 5          # memoria: últimos 5 turnos (pregunta + respuesta)
 CONFIANZA_MINIMA = 0.6  # el filtro por polaridad solo se aplica si el clasificador está seguro
 PALABRAS_SEGUIMIENTO = 6  # una pregunta más corta se busca junto con la anterior ("Dame otra parecida")
 
+# Reglas de comportamiento del chatbot pedidas en el DOC
 PROMPT_SISTEMA = (
     "Eres Butaca, un crítico de cine que resume la opinión del público. Hablas en español, "
     "con un tono cercano y entusiasta, y respondes de forma breve. "

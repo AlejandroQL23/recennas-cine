@@ -37,6 +37,7 @@ def cargar_datos(n_por_clase, semilla):
     """
     Muestra balanceada del corpus: n_por_clase reseñas de cada polaridad.
     Se balancea porque en el corpus casi 2 de cada 3 reseñas son positivas.
+    1000 por cada una -> definido en el .ipynb
     """
     corpus = pd.read_csv(config.RUTA_CORPUS)
     datos = (corpus.groupby("polaridad", group_keys=False)
@@ -79,36 +80,46 @@ def calcular_metricas(eval_pred):
 
 
 def entrenar(train, val, semilla, epocas=3, batch=8, tasa_aprendizaje=2e-5):
-    """Fine-tuning de DistilBETO con el Trainer de Hugging Face"""
+    """
+    Fine-tuning de DistilBETO con el Trainer de Hugging Face.
+
+    train, val: DataFrames de entrenamiento y validación (columnas texto_es y label)
+    semilla: número de equipo, para que el resultado sea reproducible
+    epocas: veces que se recorre todo el train (el enunciado permite máximo 3)
+    batch: cuántas reseñas se procesan juntas en cada paso
+    tasa_aprendizaje: qué tan grandes son los ajustes; 2e-5 es el valor típico en fine-tuning
+    """
     from transformers import (AutoModelForSequenceClassification, AutoTokenizer,
                               DataCollatorWithPadding, Trainer, TrainingArguments, set_seed)
 
-    set_seed(semilla)
+    set_seed(semilla)                                    # mismo azar en cada ejecución (reproducible)
     tokenizer = AutoTokenizer.from_pretrained(MODELO_BASE)
     modelo = AutoModelForSequenceClassification.from_pretrained(
-        MODELO_BASE, num_labels=len(ETIQUETAS),
-        id2label=dict(enumerate(ETIQUETAS)), label2id=ETIQUETA_A_ID)
+        MODELO_BASE,
+        num_labels=len(ETIQUETAS),                       # 3 salidas: una por polaridad
+        id2label=dict(enumerate(ETIQUETAS)),             # número -> nombre (0 -> "negativa")
+        label2id=ETIQUETA_A_ID)                          # nombre -> número ("negativa" -> 0)
 
     argumentos = TrainingArguments(
-        output_dir=str(config.DIR_MODELOS / "checkpoints"),
-        num_train_epochs=epocas,
-        per_device_train_batch_size=batch,
-        per_device_eval_batch_size=batch,
-        learning_rate=tasa_aprendizaje,
-        weight_decay=0.01,
-        eval_strategy="epoch",
-        save_strategy="no",
-        logging_steps=50,
-        report_to="none",
-        seed=semilla,
+        output_dir=str(config.DIR_MODELOS / "checkpoints"),  # carpeta de archivos temporales
+        num_train_epochs=epocas,                         # veces que el modelo recorre todo el train
+        per_device_train_batch_size=batch,               # reseñas por lote al entrenar
+        per_device_eval_batch_size=batch,                # reseñas por lote al evaluar
+        learning_rate=tasa_aprendizaje,                  # tamaño de cada ajuste de los pesos
+        weight_decay=0.01,                               # castiga pesos grandes para evitar sobreajuste
+        eval_strategy="epoch",                           # evalúa en validation al final de cada época
+        save_strategy="no",                              # no guarda checkpoints intermedios
+        logging_steps=50,                                # muestra el loss cada 50 lotes
+        report_to="none",                                # sin herramientas externas de seguimiento
+        seed=semilla,                                    # semilla del Trainer (orden de los lotes)
     )
     trainer = Trainer(
-        model=modelo,
-        args=argumentos,
-        train_dataset=tokenizar(train, tokenizer),
-        eval_dataset=tokenizar(val, tokenizer),
+        model=modelo,                                    # DistilBETO con la capa de clasificación nueva
+        args=argumentos,                                 # la configuración de arriba
+        train_dataset=tokenizar(train, tokenizer),       # reseñas para aprender
+        eval_dataset=tokenizar(val, tokenizer),          # reseñas para medir en cada época
         data_collator=DataCollatorWithPadding(tokenizer),   # rellena cada lote a su reseña más larga
-        compute_metrics=calcular_metricas,
+        compute_metrics=calcular_metricas,               # accuracy y F1 macro en validation
     )
     trainer.train()
     return trainer, tokenizer

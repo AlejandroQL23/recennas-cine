@@ -86,8 +86,11 @@ app.index_string = app.index_string.replace(
 
 app.layout = html.Div(style={"backgroundColor": FONDO, "minHeight": "100vh",
                              "fontFamily": "Segoe UI, Arial, sans-serif"}, children=[
-    html.Div(style={"backgroundColor": AZUL_OSCURO, "color": "white", "padding": "18px 30px"}, children=[
+    html.Div(style={"backgroundColor": AZUL_OSCURO, "color": "white", "padding": "18px 30px",
+                    "display": "flex", "alignItems": "center", "gap": "15px"}, children=[
         html.H2("🎬 Butaca · el crítico del público", style={"margin": "0"}),
+        html.Span("Línea B · Por sentimiento", style={"backgroundColor": ACENTO, "borderRadius": "12px",
+                                                     "padding": "3px 12px", "fontSize": "14px"}),
     ]),
     html.Div(style={"display": "flex", "flexWrap": "wrap", "gap": "20px", "padding": "20px 30px"},
              children=[

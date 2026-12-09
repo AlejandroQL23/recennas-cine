@@ -94,6 +94,7 @@ Durante la tercera fase del proyecto, se utilizó nuevamente la inteligencia art
 | **Instalación del modelo Qwen3:4B** | Se solicitó asistencia para descargar e instalar el modelo `qwen3:4b`, perteneciente a la familia Qwen3 de Alibaba Cloud, con el propósito de utilizarlo como modelo de lenguaje local dentro del proyecto. |
 | **Configuración de Qwen3:4B-Instruct** | Se utilizó la IA como apoyo para comprender y configurar la variante `qwen3:4b-instruct`, encargada de procesar las consultas y generar las respuestas del chatbot. |
 | **Implementación de la interfaz Dash Chat** | Se realizaron consultas para obtener orientación sobre la instalación, configuración e integración de Dash Chat, utilizado como interfaz gráfica para permitir la interacción entre el usuario y el modelo de inteligencia artificial. |
-
+| **Documentación de archivos Python (.py) y Jupyter Notebook (.ipynb)** | Se solicitó ayuda para documentar los archivos `.py` y `.ipynb` del proyecto, incluyendo la descripción de su propósito, funcionalidades, procesos implementados y principales componentes, con el fin de mejorar la claridad, comprensión y mantenimiento del código. |
+| **Comparación** | Con dos referencias: un baseline zero-shot sin fine-tuning (por ejemplo, el pipeline zero-shot-classification de Hugging Face con un modelo NLI  multilingüe) y el mejor clasificador del Proyecto 2 (TF-IDF, Word2Vec o BETO más Logistic Regression). |
 
 
