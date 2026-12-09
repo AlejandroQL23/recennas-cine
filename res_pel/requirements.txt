@@ -42,3 +42,7 @@ anthropic
 
 # Proyecto 3 · Fine-tuning (notebook 12): el Trainer de Hugging Face necesita accelerate
 accelerate
+
+# Proyecto 3 · Chatbot (python app/chatbot_app.py)
+# Generador: ollama pull qwen3:4b-instruct
+dash-chat

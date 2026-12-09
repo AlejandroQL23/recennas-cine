@@ -25,5 +25,10 @@ MODELO_EMBEDDINGS = "intfloat/multilingual-e5-small"
 
 # Generador
 GENERADOR = os.environ.get("GENERADOR", "ollama")
-MODELO_OLLAMA = os.environ.get("MODELO_OLLAMA", "qwen3:4b")    # qwen3:1.7b con 8 GB de RAM
+# qwen3:4b-instruct responde directo; qwen3:4b (versión "thinking") siempre razona antes
+# de responder y en CPU tarda varios minutos. Se descarga con: ollama pull qwen3:4b-instruct
+MODELO_OLLAMA = os.environ.get("MODELO_OLLAMA", "qwen3:4b-instruct")
+
+# Resultados del chatbot (entregable: resultados/metricas.json)
+RUTA_METRICAS = RAIZ / "resultados" / "metricas.json"
 MODELO_CLAUDE = os.environ.get("MODELO_CLAUDE", "claude-haiku-5-5")

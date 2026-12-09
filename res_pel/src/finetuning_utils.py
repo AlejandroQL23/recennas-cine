@@ -143,6 +143,17 @@ def clasificar(textos, modelo, tokenizer, batch=16):
     return predicciones
 
 
+def clasificar_con_confianza(texto, modelo, tokenizer):
+    """Polaridad predicha para un texto y su probabilidad."""
+    import torch
+
+    entradas = tokenizer(texto, truncation=True, max_length=MAX_TOKENS, return_tensors="pt")
+    with torch.no_grad():
+        probabilidades = torch.softmax(modelo(**entradas).logits, dim=-1)[0]
+    i = int(probabilidades.argmax())
+    return ETIQUETAS[i], float(probabilidades[i])
+
+
 # ---------------------------------------------------------------------------
 # Referencias
 
