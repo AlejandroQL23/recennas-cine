@@ -83,8 +83,17 @@ Durante la segunda fase del proyecto, se utilizó nuevamente la IA como herramie
 | **Adaptación de archivos guía a funciones Python** | Se utilizó la IA como apoyo para trasladar y adaptar el contenido de los archivos guía proporcionados por el profesor a funciones implementadas en archivos `.py`, facilitando su reutilización, organización e integración dentro del proyecto. |
 
 
+### Tercera parte del proyecto
 
+Durante la tercera fase del proyecto, se utilizó nuevamente la inteligencia artificial como herramienta de apoyo para el desarrollo e integración de los componentes relacionados con el chatbot, la instalación y configuración de herramientas de ejecución local de modelos de inteligencia artificial, así como la implementación de la interfaz de conversación.
 
+| Aspecto | Uso de IA |
+|---|---|
+| **Desarrollo del chatbot** | Se utilizó la IA como herramienta de apoyo para el desarrollo del chatbot solicitado en el proyecto, incluyendo la implementación de sus funcionalidades principales y la integración de los componentes necesarios para su funcionamiento. |
+| **Instalación y configuración de Ollama** | Se realizaron consultas a la IA para obtener orientación sobre la instalación y configuración de Ollama, una herramienta de código abierto que permite descargar, gestionar y ejecutar modelos de inteligencia artificial de manera local mediante la consola. |
+| **Instalación del modelo Qwen3:4B** | Se solicitó asistencia para descargar e instalar el modelo `qwen3:4b`, perteneciente a la familia Qwen3 de Alibaba Cloud, con el propósito de utilizarlo como modelo de lenguaje local dentro del proyecto. |
+| **Configuración de Qwen3:4B-Instruct** | Se utilizó la IA como apoyo para comprender y configurar la variante `qwen3:4b-instruct`, encargada de procesar las consultas y generar las respuestas del chatbot. |
+| **Implementación de la interfaz Dash Chat** | Se realizaron consultas para obtener orientación sobre la instalación, configuración e integración de Dash Chat, utilizado como interfaz gráfica para permitir la interacción entre el usuario y el modelo de inteligencia artificial. |
 
 
 
