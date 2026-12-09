@@ -128,35 +128,91 @@ Ambas versiones muestran, para la selección, la distribución de categorías gr
 res_pel/
 ├── README.md
 ├── requirements.txt
-├── USO_IA.md                 # Documentación del uso de IA
-├── dashboard_app.py             # Dashboard con Plotly Dash
+├── USO_IA.md                       # Documentación del uso de IA
+├── dashboard_app.py                # Dashboard con Plotly Dash (Proyectos 1 y 2)
+├── app/
+│   ├── chatbot_app.py              # Chatbot cinéfilo "Butaca" con Dash (Proyecto 3)
+│   └── config.py                   # Rutas, número de equipo y modelo de Ollama
 ├── data/
-│   ├── raw/                     # Dataset original (no se sube)
+│   ├── corpus_resenas.csv          # Corpus unificado (traducidas + nativas del scraping)
+│   ├── raw/
+│   │   └── muestra_en.csv          # Muestra original en inglés
 │   ├── processed/
-│   │   ├── resenas_es.csv       # Muestra traducida
-│   │   └── resenas_limpias.csv
-│   └── results/
-│       ├── pos_analysis.csv     # Un token por fila con etiquetas de spaCy y NLTK
-│       ├── metricas_por_resena.csv
-│       ├── respuestas_preguntas.csv
-│       └── revision_manual.csv  # Revisión manual de 50 discrepancias
+│   │   ├── resenas_es.csv          # Muestra traducida
+│   │   ├── resenas_limpias.csv
+│   │   ├── resenas_scraping.csv    # Reseñas nativas en español obtenidas con web scraping
+│   │   ├── titulos_imdb.csv        # Títulos de las películas del dataset de Kaggle
+│   │   └── scraping_estado.json    # Avance del scraping
+│   ├── results/
+│   │   ├── pos_analysis.csv        # Un token por fila con etiquetas de spaCy y NLTK
+│   │   ├── metricas_por_resena.csv
+│   │   ├── respuestas_preguntas.csv
+│   │   ├── revision_manual.csv     # Revisión manual de 50 discrepancias
+│   │   ├── tfidf.npz               # Representación BoW (TF-IDF)
+│   │   ├── embeddings_word2vec.npz
+│   │   ├── embeddings_beto.npz
+│   │   ├── comparacion_*.csv       # BoW vs. Word2Vec vs. BETO (clasificación, clustering, t-SNE)
+│   │   └── finetuning_resultados.json  # Métricas del clasificador fine-tuneado y sus baselines
+│   ├── models/
+│   │   └── word2vec_*.model        # Modelos Word2Vec (CBOW y Skip-gram)
+│   └── embeddings_cache/
+│       ├── resena_completa.npy     # Embeddings e5 por reseña completa (RAG)
+│       └── ventanas.npy            # Embeddings e5 por ventanas de oraciones (RAG)
+├── models/
+│   └── distilbeto_polaridad/       # DistilBETO fine-tuneado (negativa / intermedia / positiva)
+├── resultados/
+│   └── metricas.json               # Métricas y conversaciones de prueba (lo genera el notebook 13)
+├── docs/
+│   └── esquema_mongodb.md          # Esquema de la colección en MongoDB
 ├── notebooks/
 │   ├── 01_carga_traduccion_limpieza.ipynb
 │   ├── 02_pos_tagging.ipynb
 │   ├── 03_analisis_metricas.ipynb
-│   └── 04_visualizaciones.ipynb
+│   ├── 04_visualizaciones.ipynb
+│   ├── 05_migracion_mongodb.ipynb
+│   ├── 06_web_scraping.ipynb
+│   ├── 07_word2vec_analisis.ipynb
+│   ├── 08_beto_analisis.ipynb
+│   ├── 09_comparacion_final.ipynb
+│   ├── 10_exploracion_corpus.ipynb
+│   ├── 11_rag_pipeline.ipynb       # Chunking, embeddings, FAISS y generación
+│   ├── 12_finetuning_clasificador.ipynb
+│   └── 13_chatbot_completo.ipynb   # Personalidad, memoria y conversaciones de prueba
 ├── src/
-│   ├── traduccion_limpieza.py   # Funciones de traducción y limpieza
-│   ├── pos_tagging.py           # Funciones de etiquetado (spaCy y NLTK)
-│   ├── metrics.py               # Funciones de cálculo de métricas y comparación
-│   └── visualizations.py        # Funciones de gráficos y dashboard
+│   ├── traduccion_limpieza.py      # Funciones de traducción y limpieza
+│   ├── pos_tagging.py              # Funciones de etiquetado (spaCy y NLTK)
+│   ├── metrics.py                  # Funciones de cálculo de métricas y comparación
+│   ├── visualizations.py           # Funciones de gráficos y dashboard
+│   ├── db_manager.py               # Conexión y migración a MongoDB
+│   ├── scraper.py                  # Web scraping de reseñas en español
+│   ├── titulos_imdb.py             # Título de cada película a partir de su id de IMDb (Wikidata)
+│   ├── unir_corpus.py              # Une las reseñas traducidas con las del scraping
+│   ├── embeddings_w2v.py           # Entrenamiento y vectores Word2Vec
+│   ├── embeddings_beto.py          # Vectores con BETO
+│   ├── comparacion.py              # Comparación BoW vs. Word2Vec vs. BETO
+│   ├── rag_utils.py                # Chunking, embeddings, índice FAISS y generación con Ollama
+│   ├── finetuning_utils.py         # Entrenamiento y evaluación del clasificador de polaridad
+│   └── chatbot_engine.py           # Motor del chatbot: RAG + clasificador + memoria
 └── outputs/
-    ├── figures/                 # Gráficos PNG
+    └── figures/                    # Gráficos PNG
 ```
 
-El enunciado propone que las funciones de traducción, limpieza y etiquetado vayan juntas en `pos_tagging.py`. Yo las separé en dos archivos (`traduccion_limpieza.py` y `pos_tagging.py`), uno por etapa, porque así cada archivo queda más corto y es más fácil de entender.
+## Composición del corpus
 
----
+El corpus final (`data/corpus_resenas.csv`) tiene **16 991 reseñas** de dos fuentes:
+
+| Fuente | Reseñas | Películas | Origen del texto |
+|---|---|---|---|
+| IMDb (dataset de Kaggle) | 14 998 | 1 419 | Traducidas del inglés al español |
+| SensaCine (web scraping) | 1 993 | 145 | Nativas en español |
+| **Total** | **16 991** | **1 564** | |
+
+- **Traducidas:** 14 998 (88.3 %)
+- **Nativas:** 1 993 (11.7 %)
+
+La columna `fuente` (`imdb_kaggle` / `sensacine`) indica de dónde viene cada reseña y la
+columna `origen_texto` (`traducido` / `nativo`) si el texto fue traducido o escrito
+originalmente en español.
 
 ## Uso de inteligencia artificial
 
