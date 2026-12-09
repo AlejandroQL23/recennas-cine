@@ -152,14 +152,17 @@ def construir_prompt(pregunta, chunks):
     return f"Reseñas:\n{contexto}\n\nPregunta: {pregunta}"
 
 
-def generar(prompt, sistema=PROMPT_SISTEMA):
-    """Respuesta del LLM: Ollama (local) o Claude (API), según config.GENERADOR."""
+def generar(prompt, sistema=PROMPT_SISTEMA, historial=()):
+    """
+    Respuesta del LLM: Ollama (local) o Claude (API), según config.GENERADOR.
+    historial: turnos anteriores de la conversación ({"role", "content"}), opcional.
+    """
+    mensajes = list(historial) + [{"role": "user", "content": prompt}]
     if config.GENERADOR == "claude":
         import anthropic
 
         r = anthropic.Anthropic().messages.create(
-            model=config.MODELO_CLAUDE, max_tokens=800, system=sistema,
-            messages=[{"role": "user", "content": prompt}])
+            model=config.MODELO_CLAUDE, max_tokens=800, system=sistema, messages=mensajes)
         return r.content[0].text
 
     import ollama
@@ -167,8 +170,7 @@ def generar(prompt, sistema=PROMPT_SISTEMA):
     # num_predict: máximo de tokens de la respuesta. Sin ese límite el modelo
     # puede seguir generando texto durante muchos minutos en CPU.
     r = ollama.chat(model=config.MODELO_OLLAMA, think=False,
-                    messages=[{"role": "system", "content": sistema},
-                              {"role": "user", "content": prompt}],
+                    messages=[{"role": "system", "content": sistema}] + mensajes,
                     options={"num_predict": 400})
     # Qwen3 puede incluir su razonamiento entre <think> y </think>: se quita
     return re.sub(r"<think>.*?</think>", "", r["message"]["content"], flags=re.DOTALL).strip()
